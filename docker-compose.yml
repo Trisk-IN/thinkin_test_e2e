@@ -1,0 +1,14 @@
+services:
+  e2e:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      FRONTEND_URL: ${FRONTEND_URL:-http://host.docker.internal:3000}
+      API_BASE_URL: ${API_BASE_URL:-http://host.docker.internal:3333}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results
+    command: npm test
