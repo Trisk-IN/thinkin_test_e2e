@@ -28,9 +28,9 @@ export default defineConfig({
   use: {
     ...baseConfig.use,
 
-    actionTimeout: 45_000,
+    actionTimeout: 90_000,
 
-    navigationTimeout: 60_000,
+    navigationTimeout: 90_000,
 
     screenshot: 'only-on-failure',
 

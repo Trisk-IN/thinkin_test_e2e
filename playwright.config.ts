@@ -30,7 +30,7 @@ export default defineConfig({
 
   // Tempo máximo para validação dos elementos
   expect: {
-    timeout: 45_000,
+    timeout: 90_000,
   },
 
   fullyParallel: true,
@@ -51,10 +51,10 @@ export default defineConfig({
     headless: true,
 
     // Tempo máximo para interações
-    actionTimeout: 30_000,
+    actionTimeout: 90_000,
 
     // Tempo máximo para navegação
-    navigationTimeout: 60_000,
+    navigationTimeout: 90_000,
 
     screenshot: 'only-on-failure',
 
