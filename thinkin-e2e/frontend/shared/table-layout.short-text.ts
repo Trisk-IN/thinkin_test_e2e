@@ -66,10 +66,20 @@ export async function assertShortColumnTextVisible(
       eligibleRows: 0,
       validatedRows: 0,
       excludedRows: 0,
+      excludedDetails: [] as Array<{
+        row: number;
+        reason: 'MULTIPLE_LINES' | 'NO_AVAILABLE_WIDTH' | 'TEXT_WIDER_THAN_COLUMN';
+        cellContentWidthPx: number;
+        naturalWidthPx?: number;
+        availableWidthPx?: number;
+        leadingOffsetPx?: number;
+        reservedTrailingPx?: number;
+      }>,
       violations: [] as Array<{ row: number; reason: string }>,
     };
 
     const px = (value: string) => Number.parseFloat(value) || 0;
+    const roundPx = (value: number) => Math.round(value * 100) / 100;
     const clips = (value: string) => ['hidden', 'clip', 'scroll', 'auto'].includes(value);
     const visibleBox = (node: Element) => {
       const style = getComputedStyle(node);
@@ -167,6 +177,11 @@ export async function assertShortColumnTextVisible(
         Math.min(...fragments.map(f => f.rect.bottom));
       if (!sameLine) {
         output.excludedRows++;
+        output.excludedDetails.push({
+          row: rowIndex + 1,
+          reason: 'MULTIPLE_LINES',
+          cellContentWidthPx: roundPx(contentRight - contentLeft),
+        });
         continue;
       }
 
@@ -190,6 +205,15 @@ export async function assertShortColumnTextVisible(
       const availableWidth = availableRight - start;
       if (availableWidth <= 0 || naturalWidth > availableWidth + tolerancePx) {
         output.excludedRows++;
+        output.excludedDetails.push({
+          row: rowIndex + 1,
+          reason: availableWidth <= 0 ? 'NO_AVAILABLE_WIDTH' : 'TEXT_WIDER_THAN_COLUMN',
+          naturalWidthPx: roundPx(naturalWidth),
+          availableWidthPx: roundPx(availableWidth),
+          cellContentWidthPx: roundPx(contentRight - contentLeft),
+          leadingOffsetPx: roundPx(start - contentLeft),
+          reservedTrailingPx: roundPx(contentRight - availableRight),
+        });
         continue; // caso longo: cabe ao helper de sobreposição validá-lo
       }
 
@@ -245,7 +269,12 @@ export async function assertShortColumnTextVisible(
 
   if (!result.eligibleRows || !result.validatedRows) {
     throw new Error('INSUFFICIENT_TEST_DATA: nenhum texto visível de uma linha cabe no espaço da coluna ' +
-      JSON.stringify({ column, inspectedRows: result.inspectedRows, excludedRows: result.excludedRows }));
+      JSON.stringify({
+        column,
+        inspectedRows: result.inspectedRows,
+        excludedRows: result.excludedRows,
+        excludedDetails: result.excludedDetails.slice(0, 50),
+      }));
   }
 
   return {
