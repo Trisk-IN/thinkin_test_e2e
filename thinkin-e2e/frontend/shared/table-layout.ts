@@ -190,3 +190,5 @@ export async function assertNoColumnTextOverlap(
   }
   return result;
 }
+
+export { assertShortColumnTextVisible } from './table-layout.short-text.js';
